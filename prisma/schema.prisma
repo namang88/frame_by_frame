@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Account {
+  id          String   @id @default(cuid())
+  amgId       String   @unique
+  name        String
+  domainName  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  channels    Channel[]
+  platforms   Platform[]
+  
+  @@map("accounts")
+}
+
+model Channel {
+  id        String   @id @default(cuid())
+  channelId String   @unique
+  name      String
+  accountId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  distributions Distribution[]
+  ssai          SSAI[]
+  
+  @@map("channels")
+}
+
+model Platform {
+  id        String   @id @default(cuid())
+  platformId String  @unique
+  name      String
+  accountId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  distributions Distribution[]
+  ssai          SSAI[]
+  
+  @@map("platforms")
+}
+
+model Distribution {
+  id          String   @id @default(cuid())
+  distributionId String @unique
+  channelId   String
+  platformId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  channel  Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  platform Platform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  ssai     SSAI[]
+  
+  @@map("distributions")
+}
+
+model SSAI {
+  id             String   @id @default(cuid())
+  ssaiId         String   @unique
+  channelId      String
+  platformId     String
+  distributionId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  // Relations
+  channel      Channel      @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  platform     Platform     @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  distribution Distribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
+  
+  @@map("ssai")
+}
+
+model DataSync {
+  id        String   @id @default(cuid())
+  type      String   // 'accounts', 'channels', 'platforms', 'distributions', 'ssai'
+  lastSync  DateTime @default(now())
+  status    String   // 'success', 'failed', 'in_progress'
+  error     String?
+  
+  @@map("data_sync")
+} 
