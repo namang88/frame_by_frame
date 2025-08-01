@@ -1,7 +1,5 @@
 import { Suspense } from 'react';
 import AccountDashboard from '@/components/AccountDashboard';
-import SyncButton from '@/components/SyncButton';
-import { cn } from '@/lib/utils';
 
 export default function HomePage() {
   return (
@@ -16,9 +14,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mb-6">
-          <SyncButton />
-        </div>
+
 
         <div className="bg-white rounded-lg shadow-sm border">
           <Suspense fallback={

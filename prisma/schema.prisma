@@ -27,6 +27,14 @@ model Channel {
   channelId String   @unique
   name      String
   accountId String
+  channelType String?
+  genre      String?
+  timezone   String?
+  startTime  String?
+  channelBrandName String?
+  tags       String? // JSON string
+  state      String?
+  metadata   String? // JSON string
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   

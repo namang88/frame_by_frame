@@ -24,6 +24,7 @@ export async function GET(
         platform: {
           select: {
             platformId: true,
+            name: true,
           },
         },
         distribution: {
@@ -53,6 +54,7 @@ export async function GET(
         platform: {
           select: {
             platformId: true,
+            name: true,
           },
         },
         distribution: {
@@ -72,6 +74,7 @@ export async function GET(
         ssai_id: ssaiItem.ssaiId,
         channel_id: ssaiItem.channel.channelId,
         platform_id: ssaiItem.platform.platformId,
+        platform_name: ssaiItem.platform.name,
         distribution_id: ssaiItem.distribution?.distributionId,
       });
     }

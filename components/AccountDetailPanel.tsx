@@ -70,10 +70,26 @@ interface Distribution {
   distribution_id: string;
   channel_id: string;
   platform_id: string;
+  amg_id: string;
   // Additional fields for enhanced display
   platform_name?: string;
-  region?: string;
   channel_name?: string;
+  // Additional fields from Gaia API
+  configuration?: {
+    channel_brand_name_on_platform?: string;
+  };
+  distribution_type?: string;
+  cdn_fee_owner?: string;
+  geo_whitelist?: string[];
+  setup_id?: string;
+  monetized_url?: string;
+  non_monetized_url?: string;
+  state?: string;
+  status?: string;
+  error_message?: string;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string;
 }
 
 interface Platform {
@@ -86,6 +102,7 @@ interface SSAI {
   ssai_id: string;
   channel_id: string;
   platform_id: string;
+  platform_name?: string;
   distribution_id?: string;
 }
 
@@ -227,7 +244,7 @@ export default function AccountDetailPanel({ account, onClose }: AccountDetailPa
   if (!account) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-96 bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto">
+    <div className="fixed inset-y-0 right-0 w-[500px] bg-white shadow-xl border-l border-gray-200 z-50 overflow-y-auto">
       <div className="p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -397,6 +414,45 @@ export default function AccountDetailPanel({ account, onClose }: AccountDetailPa
                   </div>
                 </div>
 
+                {/* Additional Account Details */}
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Additional Details</h3>
+                  <div className="space-y-3">
+                    {detailedAccount?.order_id && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-500">Order ID</label>
+                        <p className="mt-1 text-sm text-gray-900 font-mono">{detailedAccount.order_id}</p>
+                      </div>
+                    )}
+                    
+                    {detailedAccount?.tags && Object.keys(detailedAccount.tags).length > 0 && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-500">Tags</label>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {Object.entries(detailedAccount.tags).map(([key, value]) => (
+                            <span key={key} className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              {key}: {String(value)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {detailedAccount?.metadata?.state && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-500">State</label>
+                        <span className={`mt-1 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                          detailedAccount.metadata.state === 'active' ? 'bg-green-100 text-green-800' :
+                          detailedAccount.metadata.state === 'inactive' ? 'bg-red-100 text-red-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {detailedAccount.metadata.state}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 {/* Descriptions */}
                 {detailedAccount?.descriptions && detailedAccount.descriptions.length > 0 && (
                   <div>
@@ -559,15 +615,118 @@ export default function AccountDetailPanel({ account, onClose }: AccountDetailPa
                 <div className="space-y-3">
                   {distributions.map((distribution) => (
                     <div key={distribution.distribution_id} className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                      <div className="font-medium text-sm text-gray-900 mb-2">{distribution.distribution_id}</div>
-                      <div className="space-y-1">
-                        <div className="text-xs text-gray-600">
-                          <span className="font-medium">Channel:</span> {distribution.channel_name || distribution.channel_id}
-                        </div>
-                        <div className="text-xs text-gray-600">
-                          <span className="font-medium">Platform:</span> {distribution.platform_name || distribution.platform_id}
+                      <div className="font-medium text-sm text-gray-900 mb-2 font-mono">{distribution.distribution_id}</div>
+                      <div className="space-y-2">
+                        {/* Primary Information */}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="text-gray-600">
+                            <span className="font-medium">Channel ID:</span> {distribution.channel_id}
+                          </div>
+                          <div className="text-gray-600">
+                            <span className="font-medium">Platform ID:</span> {distribution.platform_id}
+                          </div>
+                          <div className="text-gray-600">
+                            <span className="font-medium">AMG ID:</span> {distribution.amg_id}
+                          </div>
+                          <div className="text-gray-600">
+                            <span className="font-medium">Distribution Type:</span> {distribution.distribution_type || 'N/A'}
+                          </div>
                         </div>
 
+                        {/* Configuration */}
+                        {distribution.configuration?.channel_brand_name_on_platform && (
+                          <div className="text-xs text-gray-600">
+                            <span className="font-medium">Brand Name on Platform:</span> {distribution.configuration.channel_brand_name_on_platform}
+                          </div>
+                        )}
+
+                        {/* URLs */}
+                        <div className="grid grid-cols-1 gap-1 text-xs">
+                          {distribution.monetized_url && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">Monetized URL:</span> 
+                              <a href={distribution.monetized_url} target="_blank" rel="noopener noreferrer" className="ml-1 text-blue-600 hover:underline break-all">
+                                {distribution.monetized_url}
+                              </a>
+                            </div>
+                          )}
+                          {distribution.non_monetized_url && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">Non-Monetized URL:</span> 
+                              <a href={distribution.non_monetized_url} target="_blank" rel="noopener noreferrer" className="ml-1 text-blue-600 hover:underline break-all">
+                                {distribution.non_monetized_url}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Additional Details */}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          {distribution.cdn_fee_owner && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">CDN Fee Owner:</span> {distribution.cdn_fee_owner}
+                            </div>
+                          )}
+                          {distribution.setup_id && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">Setup ID:</span> {distribution.setup_id}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Geo Whitelist */}
+                        {distribution.geo_whitelist && distribution.geo_whitelist.length > 0 && (
+                          <div className="text-xs text-gray-600">
+                            <span className="font-medium">Geo Whitelist:</span> {distribution.geo_whitelist.join(', ')}
+                          </div>
+                        )}
+
+                        {/* Status Information */}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          {distribution.state && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">State:</span> 
+                              <span className={`ml-1 px-2 py-0.5 rounded-full text-xs ${
+                                distribution.state === 'active' ? 'bg-green-100 text-green-800' :
+                                distribution.state === 'inactive' ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {distribution.state}
+                              </span>
+                            </div>
+                          )}
+                          {distribution.status && (
+                            <div className="text-gray-600">
+                              <span className="font-medium">Status:</span> {distribution.status}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Error Message */}
+                        {distribution.error_message && (
+                          <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
+                            <span className="font-medium">Error:</span> {distribution.error_message}
+                          </div>
+                        )}
+
+                        {/* Timestamps */}
+                        <div className="grid grid-cols-3 gap-2 text-xs text-gray-500">
+                          {distribution.created_at && (
+                            <div>
+                              <span className="font-medium">Created:</span> {new Date(distribution.created_at).toLocaleDateString()}
+                            </div>
+                          )}
+                          {distribution.updated_at && (
+                            <div>
+                              <span className="font-medium">Updated:</span> {new Date(distribution.updated_at).toLocaleDateString()}
+                            </div>
+                          )}
+                          {distribution.deleted_at && (
+                            <div>
+                              <span className="font-medium">Deleted:</span> {new Date(distribution.deleted_at).toLocaleDateString()}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}

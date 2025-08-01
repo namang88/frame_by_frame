@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Search, Filter, Download } from 'lucide-react';
+import { Search, Filter, Download, RefreshCw } from 'lucide-react';
 import AccountTable from './AccountTable';
 import AccountDetailPanel from './AccountDetailPanel';
 import { AccountSummary } from '@/lib/database';
@@ -96,7 +96,7 @@ export default function AccountDashboard() {
       )}
 
       {/* Main Content */}
-      <div className={`p-6 transition-all duration-300 ${selectedAccount ? 'mr-96' : ''}`}>
+      <div className={`p-6 transition-all duration-300 ${selectedAccount ? 'mr-[500px]' : ''}`}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h2 className="text-xl font-semibold text-gray-900">Accounts Overview</h2>
@@ -112,6 +112,25 @@ export default function AccountDashboard() {
             >
               <Download className="h-4 w-4" />
               Export CSV
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  const response = await fetch('/api/test-sync', { method: 'POST' });
+                  const result = await response.json();
+                  if (result.success) {
+                    alert('Channel sync started! Check console for progress.');
+                  } else {
+                    alert('Failed to start channel sync: ' + result.error);
+                  }
+                } catch (error) {
+                  alert('Error starting channel sync: ' + error);
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Sync Channels (One-time)
             </button>
           </div>
         </div>
